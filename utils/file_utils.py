@@ -45,7 +45,7 @@ class FileOperations:
     @staticmethod
     def move_file(source: Path, destination: Path) -> bool:
         """
-        Move a file from source to destination.
+        Move a file from source to destination without overwriting existing files.
 
         Args:
             source: Source file path
@@ -55,6 +55,8 @@ class FileOperations:
             True if successful, False otherwise
         """
         try:
+            if destination.exists():
+                return False
             shutil.move(str(source), str(destination))
             return True
         except Exception:
@@ -72,6 +74,9 @@ class FileOperations:
 
         Returns:
             Unique file path
+
+        Raises:
+            FileExistsError: If no unique filename is available within max_suffix attempts
         """
         base_path = directory / filename
 
@@ -86,4 +91,6 @@ class FileOperations:
             if not new_path.exists():
                 return new_path
 
-        return directory / f"{stem}_final{suffix}"
+        raise FileExistsError(
+            f"Could not find a unique filename for '{filename}' in '{directory}' after {max_suffix} attempts."
+        )
